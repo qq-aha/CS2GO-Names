@@ -9,3 +9,5 @@
 3. После запуска проверьте `meta list` и сравните имена в ответе A2S_PLAYER с `status`.
 
 [Установка и ограничения](https://github.com/qq-aha/CS2GO-Names#readme) · GPL-3.0 · Исходники и контрольные суммы доступны ниже.
+
+Оригинальная основа — ServerListPlayersFix (Poggu / Source2ZE). Изменения CS2GO от 01.01.2027.
