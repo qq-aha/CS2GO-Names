@@ -2,13 +2,11 @@
 
 Модуль Metamod:Source для выделенного сервера Counter-Strike 2. Если в ответе A2S_PLAYER есть пустые имена, модуль собирает список подключённых игроков и ботов по игровым слотам. Мониторинги получают имена на обычном игровом порту.
 
-**Статус 1.0.0-rc.1** · Проверена исходная Windows-сборка на CS2 с Metamod 2.0.0-dev+1496. Новые сборки из репозитория и Linux требуют проверки на игровом сервере.
+## Скачать 1.0.0
 
-## Скачать
+[Windows x64](https://github.com/qq-aha/CS2GO-Names/releases/download/v1.0.0/CS2GO-Names-Windows-x64.zip) · [Linux x64](https://github.com/qq-aha/CS2GO-Names/releases/download/v1.0.0/CS2GO-Names-Linux-x64.zip) · [Исходники и SHA-256](https://github.com/qq-aha/CS2GO-Names/releases/tag/v1.0.0)
 
-[Windows x64](https://github.com/qq-aha/CS2GO-Names/releases/download/v1.0.0-rc.1/CS2GO-Names-Windows-x64.zip) · [Linux SteamRT3](https://github.com/qq-aha/CS2GO-Names/releases/download/v1.0.0-rc.1/CS2GO-Names-SteamRT3-x64.zip) · [Linux SteamRT4](https://github.com/qq-aha/CS2GO-Names/releases/download/v1.0.0-rc.1/CS2GO-Names-SteamRT4-x64.zip)
-
-[Описание выпуска, исходники и SHA-256](https://github.com/qq-aha/CS2GO-Names/releases/tag/v1.0.0-rc.1). Для Linux выбирайте версию Steam Runtime, которую использует ваш хостинг.
+Для Linux используется единая сборка SteamRT3. Загрузка библиотеки проверяется в сборочных окружениях SteamRT3 и SteamRT4 с библиотеками SDK. Игровые проверки проводились на предварительной версии под Ubuntu в WSL2. Отдельный игровой сервер в контейнере SteamRT4 не проверялся.
 
 ## Установка
 
@@ -33,7 +31,7 @@ bot_join_after_player 0
 
 - При наличии пустого имени пересобирается весь список. Очки берутся из игры, время считается с первого наблюдения слота на карте. При быстрой замене бота в том же слоте его время может сохраниться.
 - Штатный ответ остаётся при несовпадении числа строк, возрасте состава от 3 секунд, фрагментации, нехватке буфера или размере нового ответа свыше 1400 байт.
-- В журнале seen показывает число замеченных ответов, changed — заменённых, slots — наблюдаемых игроков. История рейтинга на сайтах не изменяется.
+- В ответе передаётся игровой счёт. История рейтинга на сайтах не изменяется.
 
 ## Удаление
 

@@ -8,12 +8,12 @@ permissions:
   contents: write
   actions: read
 jobs:
-  prerelease:
+  stable:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:
-      RUN_ID: '53155222539'
-      SOURCE_SHA: '108b20354d836fbb89228a9f356e8c27cc1250d5'
+      RUN_ID: '53175791880'
+      SOURCE_SHA: '1c50e500eda9026ffbad08207f8d55e4fd8e731c'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,7 +30,7 @@ jobs:
       - name: Validate and zip installation folders
         run: |
           set -eu
-          for platform in Windows SteamRT3 SteamRT4; do
+          for platform in Windows SteamRT3; do
             name="CS2GO-Names-$platform-x64"
             cd "packages/$name"
             test -s metamod/cs2gonames_mm.vdf
@@ -39,15 +39,34 @@ jobs:
             else
               test -s cs2gonames_mm/bin/linuxsteamrt64/cs2gonames_mm.so
             fi
+            if [ "$platform" = SteamRT3 ]; then name=CS2GO-Names-Linux-x64; fi
             zip -qr "../../$name.zip" cs2gonames_mm metamod
             cd ../..
           done
-          git archive -o CS2GO-Names-source.zip HEAD
+          unzip -t CS2GO-Names-Linux-x64.zip
+          unzip -t CS2GO-Names-Windows-x64.zip
           sha256sum CS2GO-Names-*.zip > SHA256SUMS.txt
-      - name: Publish release candidate
+      - uses: actions/checkout@v4
+        with:
+          repository: alliedmodders/s2sdk
+          ref: cs2
+          path: sdk
+          persist-credentials: false
+      - name: Verify the final Linux binary in both SDK environments
+        run: |
+          set -eu
+          unzip -q CS2GO-Names-Linux-x64.zip -d verify
+          bin=verify/cs2gonames_mm/bin/linuxsteamrt64/cs2gonames_mm.so
+          libs=$(find sdk -name '*.so' -printf '/%h\n' | sort -u | paste -sd:)
+          for rt in 3 4; do
+            docker run --rm --network none --cap-drop ALL --read-only -v "$PWD/sdk:/sdk:ro" -e "LD_LIBRARY_PATH=$libs" --entrypoint /bin/bash -v "$PWD/$bin:/plugin.so:ro" "ghcr.io/source2ze/build-containers:steamrt$rt" -ec '
+              python -B -c "import ctypes; lib=ctypes.CDLL(\"/plugin.so\"); print(lib.CreateInterface)"
+            '
+          done
+      - name: Publish stable release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v1.0.0-rc.1 --target "$GITHUB_SHA" --prerelease \
-            --title "CS2GO Names 1.0.0-rc.1" \
+          gh release create v1.0.0 --target "$GITHUB_SHA" --latest \
+            --title "CS2GO Names 1.0.0" \
             --notes-file RELEASE.md CS2GO-Names-*.zip SHA256SUMS.txt
