@@ -1,0 +1,63 @@
+name: CS2GO Names
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: g++ -std=c++17 test.cpp -o /tmp/names-test && /tmp/names-test
+  build:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-latest, target: Windows}
+          - {os: ubuntu-latest, target: SteamRT3, image: 'ghcr.io/source2ze/build-containers:steamrt3'}
+          - {os: ubuntu-latest, target: SteamRT4, image: 'ghcr.io/source2ze/build-containers:steamrt4'}
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Names
+          fetch-depth: 0
+      - uses: actions/checkout@v4
+        with:
+          repository: alliedmodders/metamod-source
+          path: mmsource-2.0
+          submodules: recursive
+      - uses: actions/checkout@v4
+        with:
+          repository: alliedmodders/s2sdk
+          ref: cs2
+          path: hl2sdk-cs2
+      - uses: actions/checkout@v4
+        with:
+          repository: alliedmodders/hl2sdk-manifests
+          path: hl2sdk-manifests
+      - if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - if: runner.os == 'Windows'
+        run: python -m pip install setuptools git+https://github.com/alliedmodders/ambuild.git
+      - shell: bash
+        working-directory: Names
+        run: |
+          set -e
+          mkdir build && cd build
+          python ../configure.py --enable-optimize --sdks cs2
+          ambuild
+          cd package/cs2/addons
+          test -s metamod/cs2gonames_mm.vdf
+          find cs2gonames_mm -iname '*.pdb' -delete
+          test -n "$(find cs2gonames_mm -name '*.dll' -o -name '*.so')"
+          cp ../../../../LICENSE cs2gonames_mm/LICENSE.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CS2GO-Names-${{ matrix.target }}-x64
+          path: Names/build/package/cs2/addons/
+          if-no-files-found: error

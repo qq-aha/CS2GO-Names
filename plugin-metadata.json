@@ -1,0 +1,11 @@
+{
+  "name": "cs2gonames_mm",
+  "alias": "cs2gonames",
+  "display_name": "CS2GO Names",
+  "description": "Connected roster for A2S_PLAYER",
+  "author": "CS2GO based on Poggu / Source2ZE",
+  "url": "https://cs2go.ru",
+  "log_tag": "CS2GO Names",
+  "license": "GPLv3",
+  "version": "1.0.0-rc.1"
+}
