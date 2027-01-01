@@ -50,7 +50,6 @@ CGameEntitySystem* g_pEntitySystem = nullptr;
 
 #include "names.h"
 #include <mutex>
-#include <atomic>
 #include <chrono>
 #include <map>
 #include <cstdio>
@@ -61,19 +60,17 @@ std::mutex guard9018;
 std::vector<names::Row> roster9018;
 Clock9018::time_point updated9018;
 std::map<int,std::pair<unsigned long long,Clock9018::time_point>> starts9018;
-std::atomic<unsigned> seen9018{0}, changed9018{0};
 ISteamGameServer *api9018=nullptr;
 KHook::Return<int> outgoing9018(ISteamGameServer*,void *buf,int cap,uint32*,uint16*){
  int n=KHook::GetCurrentReturn<int>();
  if(n>=6 && n<=cap && buf && !std::memcmp(buf,"\xff\xff\xff\xff" "D",5)){
-  ++seen9018;
   int len=0;
   {
    std::lock_guard<std::mutex> l(guard9018);
    if(Clock9018::now()-updated9018<std::chrono::seconds(3))
     len=names::rewrite(buf,n,cap,roster9018);
   }
-  if(len){ ++changed9018; return {KHook::Action::Override,len}; }
+  if(len){ return {KHook::Action::Override,len}; }
  }
  return {KHook::Action::Ignore,0};
 }
@@ -131,7 +128,6 @@ void ServerListPlayersFix::UpdatePlayers()
  if(!api9018){
   queryHook9018.Add(api);
   api9018=api;
-  std::printf("[CS2GO Names] attached\n");
  }
  if(api!=api9018) return;
  auto globals=engine->GetServerGlobals();
@@ -152,12 +148,6 @@ void ServerListPlayersFix::UpdatePlayers()
   rows.push_back({name,static_cast<int32_t>(gameclients->GetPlayerScore(CPlayerSlot(i))),std::chrono::duration<float>(now-start).count()});
  }
  starts9018.swap(fresh);
- static unsigned last=0;
- unsigned current=seen9018.load();
- if(current!=last){
-  last=current;
-  std::printf("[CS2GO Names] seen=%u changed=%u slots=%u\n",current,changed9018.load(),(unsigned)rows.size());
- }
  std::lock_guard<std::mutex> l(guard9018);
  roster9018.swap(rows); updated9018=now;
 }
