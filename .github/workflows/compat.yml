@@ -21,14 +21,22 @@ jobs:
             unzip -q "$file" -d "rt$rt"
             test -s "rt$rt/metamod/cs2gonames_mm.vdf"
           done
+      - uses: actions/checkout@v4
+        with:
+          repository: alliedmodders/s2sdk
+          ref: cs2
+          path: sdk
+          persist-credentials: false
       - name: Load identical RT3 module in both build environments and native RT4 as control
         run: |
           set -eu
+          find sdk -name '*.so'
+          libs=$(find sdk -name '*.so' -printf '/%h\n' | sort -u | paste -sd:)
           for pair in 33 34 44; do
             bin="rt${pair:0:1}/cs2gonames_mm/bin/linuxsteamrt64/cs2gonames_mm.so"
             echo "Testing $pair"
             sha256sum "$bin"
-            docker run --rm --network none --cap-drop ALL --read-only --entrypoint /bin/bash -v "$PWD/$bin:/plugin.so:ro" "ghcr.io/source2ze/build-containers:steamrt${pair:1:1}" -ec '
+            docker run --rm --network none --cap-drop ALL --read-only -v "$PWD/sdk:/sdk:ro" -e "LD_LIBRARY_PATH=$libs" --entrypoint /bin/bash -v "$PWD/$bin:/plugin.so:ro" "ghcr.io/source2ze/build-containers:steamrt${pair:1:1}" -ec '
               ldd /plugin.so
               python -B -c "import ctypes; lib=ctypes.CDLL(\"/plugin.so\"); print(lib.CreateInterface)"
             '
