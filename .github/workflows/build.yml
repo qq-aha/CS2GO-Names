@@ -1,5 +1,9 @@
 name: CS2GO Names
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    paths-ignore: ['RELEASE.md', '.github/workflows/release.yml', 'README.md']
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

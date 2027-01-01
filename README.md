@@ -4,6 +4,12 @@
 
 **Статус 1.0.0-rc.1** · Проверена исходная Windows-сборка на CS2 с Metamod 2.0.0-dev+1496. Новые сборки из репозитория и Linux требуют проверки на игровом сервере.
 
+## Скачать
+
+[Windows x64](https://github.com/qq-aha/CS2GO-Names/releases/download/v1.0.0-rc.1/CS2GO-Names-Windows-x64.zip) · [Linux SteamRT3](https://github.com/qq-aha/CS2GO-Names/releases/download/v1.0.0-rc.1/CS2GO-Names-SteamRT3-x64.zip) · [Linux SteamRT4](https://github.com/qq-aha/CS2GO-Names/releases/download/v1.0.0-rc.1/CS2GO-Names-SteamRT4-x64.zip)
+
+[Описание выпуска, исходники и SHA-256](https://github.com/qq-aha/CS2GO-Names/releases/tag/v1.0.0-rc.1). Для Linux выбирайте версию Steam Runtime, которую использует ваш хостинг.
+
 ## Установка
 
 1. Установите Metamod:Source 2.x для CS2. Остановите сервер и отключите прежний ServerListPlayersFix, если он установлен.

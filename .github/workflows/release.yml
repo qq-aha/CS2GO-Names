@@ -1,0 +1,52 @@
+name: Publish tested build
+on:
+  push:
+    branches: [main]
+    paths: ['RELEASE.md']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  prerelease:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      RUN_ID: '53155222539'
+      SOURCE_SHA: '108b20354d836fbb89228a9f356e8c27cc1250d5'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Require successful CI for the exact release commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh run view "$RUN_ID" --json headSha --jq .headSha)" = "$SOURCE_SHA"
+          test "$(gh run view "$RUN_ID" --json conclusion --jq .conclusion)" = success
+          gh run download "$RUN_ID" -D packages
+      - name: Validate and zip installation folders
+        run: |
+          set -eu
+          for platform in Windows SteamRT3 SteamRT4; do
+            name="CS2GO-Names-$platform-x64"
+            cd "packages/$name"
+            test -s metamod/cs2gonames_mm.vdf
+            if [ "$platform" = Windows ]; then
+              test -s cs2gonames_mm/bin/win64/cs2gonames_mm.dll
+            else
+              test -s cs2gonames_mm/bin/linuxsteamrt64/cs2gonames_mm.so
+            fi
+            zip -qr "../../$name.zip" cs2gonames_mm metamod
+            cd ../..
+          done
+          git archive -o CS2GO-Names-source.zip "$SOURCE_SHA"
+          sha256sum CS2GO-Names-*.zip > SHA256SUMS.txt
+      - name: Publish release candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.0-rc.1 --target "$SOURCE_SHA" --prerelease \
+            --title "CS2GO Names 1.0.0-rc.1" \
+            --notes-file RELEASE.md CS2GO-Names-*.zip SHA256SUMS.txt
